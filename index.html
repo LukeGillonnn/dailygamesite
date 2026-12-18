@@ -162,6 +162,12 @@ button.sc{cursor:pointer}
 .kbox .thx{font-size:clamp(34px,7vw,60px);line-height:1.05;margin:22px 0 30px;text-shadow:0 0 30px rgb(255 207 74/.6)}
 .kbox .spinbtn{font-size:20px;min-height:56px}
 .kbox img.kimg{display:block;max-width:100%;max-height:50vh;margin:6px auto 24px;border-radius:14px;box-shadow:0 14px 30px rgb(0 0 0/.5)}
+.tbox{display:flex;gap:10px;flex-wrap:wrap;margin:-6px 0 16px}
+.tbox span{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 16px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:800;font-variant-numeric:tabular-nums}
+.tbox small{color:var(--mute);font-weight:600;font-size:14px}
+.tbox .run{border-color:var(--acc);box-shadow:0 0 18px color-mix(in srgb,var(--acc) 35%,transparent)}
+.tbox .pb{border-color:#e4ae39}
+.tbox .nb{background:linear-gradient(180deg,#ffdb6e,#f0a91c);color:#241800;border:0}
 .kbox p{color:#f1e6c8;font-size:17px;margin:-14px 0 22px}
 .kpick{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 22px;max-height:40vh;overflow:auto}
 .kpick button{display:flex;align-items:center;gap:8px;font:700 15px Outfit,sans-serif;padding:6px 12px 6px 6px;border-radius:12px;border:1px solid #e4ae39;background:#2a210c;color:#fff;cursor:pointer;min-height:44px}
@@ -217,6 +223,7 @@ footer button{font:inherit;color:var(--mute);background:none;border:0;text-decor
   <div class="topbar"><a class="btn" href="#home">‹ Home</a><span class="clock">New games in <b class="cd"></b></span></div>
   <h1 class="title" id="title"></h1>
   <p class="meta" id="meta"></p>
+  <div class="tbox" id="tbox" hidden></div>
   <div class="bar"><i id="bar"></i></div>
   <section id="spin" hidden>
     <div class="machine"><div class="reel" id="reel"><div class="strip" id="strip"></div></div><span class="mark"></span><div class="troll" id="troll" hidden><svg viewBox="0 0 200 170" aria-hidden="true">
@@ -410,6 +417,9 @@ function save(){
     const all=inTab(s).every(g=>done.has(g[0]));
     if(all){if(!days.includes(today))days.push(today)}else days=days.filter(x=>x!==today);
     store.set('dg-complete-'+s,days.slice(-400));
+    if(s==='main'){const t0=store.get('dg-t0-'+today,0),t1=store.get('dg-t1-'+today,0);
+      if(all&&t0&&!t1){const now=Date.now(),d=now-t0,b=store.get('dg-best',0);store.set('dg-t1-'+today,now);if(!b||d<b){store.set('dg-best',d);store.set('dg-pb-'+today,true)}}
+      else if(!all&&t1)store.set('dg-t1-'+today,0)}
   }
   render();
 }
@@ -462,6 +472,7 @@ function buildReel(list,target){
 function spin(){
   const t=tab();if(!t||spinning)return;
   const list=inTab(t[1]),left=list.filter(g=>!done.has(g[0]));if(!left.length)return;
+  if(!store.get('dg-t0-'+today,0))store.set('dg-t0-'+today,Date.now());
   const pick=Math.random()<GOLD_CHANCE?GOLD:left[Math.floor(Math.random()*left.length)];
   sizeReel();
   const TI=60,seq=cycle(shuffled([...list,GOLD]),70,TI,pick);
@@ -569,12 +580,20 @@ document.addEventListener('click',e=>{
   if(sk){const a=store.get('dg-nope',[]);if(!a.includes(sk.dataset.skip))a.push(sk.dataset.skip);store.set('dg-nope',a);reelKey='';save()}
 });
 $('spinbtn').addEventListener('click',spin);
-$('reset').addEventListener('click',()=>{const sec=(tab()||T[0])[1];for(const g of inTab(sec)){done.delete(g[0]);store.set(scKey(g[0]),'')}if(sec==='main'){store.set('dg-roll-'+today,null);reelKey=''}editing=null;save()});
+$('reset').addEventListener('click',()=>{const sec=(tab()||T[0])[1];for(const g of inTab(sec)){done.delete(g[0]);store.set(scKey(g[0]),'')}if(sec==='main'){store.set('dg-roll-'+today,null);store.set('dg-t0-'+today,0);store.set('dg-t1-'+today,0);store.set('dg-pb-'+today,false);reelKey=''}editing=null;save()});
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+// dailies timer: starts on the day's first Open, stops when the last game is played
+const fmt=ms=>{const t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600);return(h?h+':'+pad(Math.floor(t/60)%60):Math.floor(t/60))+':'+pad(t%60)};
+function runTimer(){const b=$('tbox'),t=tab();if(!t||t[1]!=='main'){b.hidden=true;return}
+  const t0=store.get('dg-t0-'+today,0),t1=store.get('dg-t1-'+today,0),best=store.get('dg-best',0),pb=t1&&store.get('dg-pb-'+today,false);
+  b.hidden=false;
+  b.innerHTML=`<span class="${t0&&!t1?'run':''}"><small>${t1?'Today':'Timer'}</small>⏱ ${t0?fmt((t1||Date.now())-t0):'starts when you open'}</span>`
+    +`<span class="pb"><small>Best</small>🏆 ${best?fmt(best):'–'}</span>`+(pb?'<span class="nb">New best!</span>':'')}
 function tickTimer(){
   const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);
   const t=Math.max(0,Math.floor((m-n)/1000)),txt=pad(Math.floor(t/3600))+':'+pad(Math.floor(t/60)%60)+':'+pad(t%60);
   for(const e of document.querySelectorAll('.cd'))e.textContent=txt;
+  runTimer();
   const k=dkey(n);if(k!==today){today=k;done=new Set(store.get('dg-day-'+today,[]));midas();render()}
 }
 setInterval(tickTimer,1000);
