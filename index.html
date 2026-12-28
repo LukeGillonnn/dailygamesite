@@ -261,7 +261,6 @@ const G=[
  ['lessgames','More/less','https://lessgames.com/moreless','main'],
  ['travle','travle','https://travle.earth/','main'],
  ['searchle','Searchle','https://searchle.net/','main'],
- ['guessless','Guessless','https://lessgames.com/guessless','main'],
  ['craftingbee','Crafting Bee','https://www.mcdle.net/crafting_bee/daily','main'],
  ['crossherd','Crossherd','https://crossherd.clevergoat.com/','main'],
  ['flagpie','Flagpie','https://flagpie.net/','main'],
@@ -272,12 +271,14 @@ const G=[
  ['songless','Songless','https://lessgames.com/songless','main'],
  ['crosstune','Crosstune','https://crosstune.io/','main'],
  ['craftconn','Craft Connections','https://craftconnections.net/','main'],
+ ['timeguessr','TimeGuessr','https://timeguessr.com/','main'],
  ['krillion','Krillion','https://krillion.io/','luke'],
  ['noillirk','Noillirk','https://playdaily.org/noillirk','luke'],
  ['wordle','Wordle','https://www.nytimes.com/games/wordle/index.html','luke'],
  ['rngdle','RNGdle','https://www.rngdle.com/','luke']
 ];
 I.craftconn='data:image/svg+xml;base64,'+btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#8b5a2b"/><rect x="6" y="6" width="88" height="88" fill="#a0703c"/><rect x="12" y="12" width="22" height="22" fill="#6b6b6b"/><rect x="15" y="15" width="16" height="16" fill="#5d9b3a"/><rect x="39" y="12" width="22" height="22" fill="#6b6b6b"/><rect x="42" y="15" width="16" height="16" fill="#c6c6c6"/><rect x="66" y="12" width="22" height="22" fill="#6b6b6b"/><rect x="69" y="15" width="16" height="16" fill="#3f76c9"/><rect x="12" y="39" width="22" height="22" fill="#6b6b6b"/><rect x="15" y="42" width="16" height="16" fill="#c6c6c6"/><rect x="39" y="39" width="22" height="22" fill="#6b6b6b"/><rect x="42" y="42" width="16" height="16" fill="#e3b23c"/><rect x="66" y="39" width="22" height="22" fill="#6b6b6b"/><rect x="69" y="42" width="16" height="16" fill="#c6c6c6"/><rect x="12" y="66" width="22" height="22" fill="#6b6b6b"/><rect x="15" y="69" width="16" height="16" fill="#c94a3f"/><rect x="39" y="66" width="22" height="22" fill="#6b6b6b"/><rect x="42" y="69" width="16" height="16" fill="#c6c6c6"/><rect x="66" y="66" width="22" height="22" fill="#6b6b6b"/><rect x="69" y="69" width="16" height="16" fill="#5d9b3a"/></svg>');
+I.timeguessr='data:image/svg+xml;base64,'+btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#1f2a44"/><circle cx="50" cy="50" r="34" fill="#f4e4c1" stroke="#c9a15a" stroke-width="6"/><g stroke="#1f2a44" stroke-width="3" stroke-linecap="round"><path d="M50 22v6M50 72v6M22 50h6M72 50h6"/></g><path d="M50 50V31M50 50l13 9" stroke="#1f2a44" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="50" cy="50" r="4" fill="#c94a3f"/></svg>');
 const T=[['dailies','main','Dailies'],['luke','luke','Luke dailies']];
 const pad=n=>String(n).padStart(2,'0');
 const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -385,7 +386,7 @@ const POOL=[
  ['globle','Globle','https://globle-game.com/'],['tradle','Tradle','https://oec.world/en/games/tradle'],['costcodle','Costcodle','https://costcodle.com/'],
  ['framed','Framed','https://framed.wtf/'],['nerdle','Nerdle','https://nerdlegame.com/'],['quordle','Quordle','https://www.merriam-webster.com/games/quordle/'],
  ['octordle','Octordle','https://octordle.com/'],['waffle','Waffle','https://wafflegame.net/'],['squaredle','Squaredle','https://squaredle.app/'],
- ['contexto','Contexto','https://contexto.me/'],['semantle','Semantle','https://semantle.com/'],['timeguessr','TimeGuessr','https://timeguessr.com/'],
+ ['contexto','Contexto','https://contexto.me/'],['semantle','Semantle','https://semantle.com/'],
  ['dordle','Dordle','https://zaratustra.itch.io/dordle'],['mathler','Mathler','https://www.mathler.com/'],['pokedle','Pokédle','https://pokedle.net/'],
  ['gamedle','Gamedle','https://www.gamedle.wtf/'],['angle','Angle','https://www.angle.wtf/'],['metazooa','Metazooa','https://metazooa.com/'],
  ['foodguessr','FoodGuessr','https://www.foodguessr.com/'],['chronophoto','Chronophoto','https://www.chronophoto.app/'],['moviegrid','Movie Grid','https://moviegrid.io/'],
@@ -609,7 +610,7 @@ function tickTimer(){
 }
 setInterval(tickTimer,1000);
 midas();render();
-Promise.all(Object.keys(I).map(trim)).then(()=>Promise.all([recolour('songless',170),recolour('guessless',285),flipInto('noillirk','krillion')])).then(colours).then(()=>{reelKey='';render()});
+Promise.all(Object.keys(I).map(trim)).then(()=>Promise.all([recolour('songless',170),flipInto('noillirk','krillion')])).then(colours).then(()=>{reelKey='';render()});
 }
 </script>
 </body>
